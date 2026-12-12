@@ -74,3 +74,35 @@ export function savedLocationsReducer(
       return assertNever(action);
   }
 }
+
+export const SAVED_LOCATIONS_KEY = 'saved-locations';
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const isWeather = (value: unknown): value is Weather =>
+  isObject(value) &&
+  typeof value.tempC === 'number' &&
+  typeof value.code === 'number' &&
+  typeof value.fetchedAt === 'number';
+
+const isSavedLocation = (value: unknown): value is SavedLocation =>
+  isObject(value) &&
+  typeof value.id === 'string' &&
+  typeof value.name === 'string' &&
+  typeof value.latitude === 'number' &&
+  typeof value.longitude === 'number' &&
+  (value.units === 'metric' || value.units === 'imperial') &&
+  (value.status === 'idle' ||
+    value.status === 'loading' ||
+    value.status === 'success' ||
+    value.status === 'error') &&
+  (value.weather === undefined || isWeather(value.weather)) &&
+  (value.error === undefined || typeof value.error === 'string');
+
+export function initSavedLocations(raw: unknown): SavedLocation[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is SavedLocation => isSavedLocation(item))
+    .map((item) => (item.status === 'loading' ? { ...item, status: 'idle' } : item));
+}
