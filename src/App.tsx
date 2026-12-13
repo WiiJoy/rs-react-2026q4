@@ -1,20 +1,62 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
+import { useReducer, useState } from 'react';
+
+import { SavedLocations } from './components/SavedLocations';
+import { SearchBar } from './components/SearchBar';
+import { WeatherCard } from './components/WeatherCard';
+import {
+  initSavedLocations,
+  isSaved,
+  savedLocationsReducer,
+  SAVED_LOCATIONS_KEY,
+} from './savedLocations';
+import { readLocalStorage, useLocalStorage } from './useLocalStorage';
+import type { SavedLocation, SearchState } from './types';
+
 export function App() {
+  const [saved, dispatch] = useReducer(savedLocationsReducer, undefined, () =>
+    initSavedLocations(readLocalStorage(SAVED_LOCATIONS_KEY)),
+  );
+  useLocalStorage(SAVED_LOCATIONS_KEY, saved);
+
+  const [current] = useState<SearchState>({ status: 'idle' });
+
+  const handleSave = () => {
+    if (current.status !== 'success') return;
+    const { name, latitude, longitude, units, weather } = current;
+    const location: SavedLocation = {
+      id: crypto.randomUUID(),
+      name,
+      latitude,
+      longitude,
+      units,
+      weather,
+      status: 'success',
+    };
+    dispatch({ type: 'add', location });
+  };
+
+  const handleRemove = (id: string) => {
+    dispatch({ type: 'remove', id });
+  };
+
+  const saveDisabled =
+    current.status === 'success' &&
+    isSaved(saved, {
+      latitude: current.latitude,
+      longitude: current.longitude,
+      units: current.units,
+    });
+
   return (
     <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+      <h1>Weather Dashboard</h1>
+      <SearchBar />
+      <section aria-label="Current weather">
+        <WeatherCard state={current} saveDisabled={saveDisabled} onSave={handleSave} />
+      </section>
+      <section aria-label="Saved locations">
+        <SavedLocations items={saved} onRemove={handleRemove} />
+      </section>
     </main>
   );
 }
