@@ -20,17 +20,23 @@ export function SearchBar({ onSubmit }: SearchBarProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label htmlFor="city-input">City</label>
+    <form className="search-form" onSubmit={handleSubmit}>
+      <label className="field-label" htmlFor="city-input">
+        City
+      </label>
       <input
+        className="field-input"
         id="city-input"
         type="text"
         placeholder="Enter a city name"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      <label htmlFor="units-select">Units</label>
+      <label className="field-label" htmlFor="units-select">
+        Units
+      </label>
       <select
+        className="field-select"
         id="units-select"
         value={units}
         onChange={(event) => handleUnitsChange(event.target.value)}
@@ -38,7 +44,11 @@ export function SearchBar({ onSubmit }: SearchBarProps) {
         <option value="metric">°C</option>
         <option value="imperial">°F</option>
       </select>
-      <button type="submit" disabled={onSubmit === undefined || query.trim() === ''}>
+      <button
+        className="button"
+        type="submit"
+        disabled={onSubmit === undefined || query.trim() === ''}
+      >
         Search
       </button>
     </form>

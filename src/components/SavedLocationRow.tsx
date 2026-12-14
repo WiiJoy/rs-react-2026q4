@@ -36,13 +36,32 @@ export function SavedLocationRow({
   }, [item, onResult, onError]);
 
   return (
-    <li>
-      <span>{item.name}</span>
+    <li className="saved-list__item">
+      <span className="saved-list__name">{item.name}</span>
       <ItemWeather item={item} />
       {item.status === 'error' && item.error !== undefined && (
-        <span role="alert">{item.error}</span>
+        <span className="alert" role="alert">
+          {item.error}
+        </span>
       )}
+      <RowActions item={item} onRemove={onRemove} onRefetch={onRefetch} />
+    </li>
+  );
+}
+
+function RowActions({
+  item,
+  onRemove,
+  onRefetch,
+}: {
+  item: SavedLocation;
+  onRemove: (id: string) => void;
+  onRefetch?: (id: string) => void;
+}) {
+  return (
+    <>
       <button
+        className="button"
         type="button"
         onClick={() => onRefetch?.(item.id)}
         disabled={onRefetch === undefined}
@@ -50,22 +69,27 @@ export function SavedLocationRow({
       >
         Refetch
       </button>
-      <button type="button" onClick={() => onRemove(item.id)} aria-label={`Remove ${item.name}`}>
+      <button
+        className="button"
+        type="button"
+        onClick={() => onRemove(item.id)}
+        aria-label={`Remove ${item.name}`}
+      >
         Remove
       </button>
-    </li>
+    </>
   );
 }
 
 function ItemWeather({ item }: { item: SavedLocation }) {
   if (item.status === 'loading') {
-    return <output>Updating…</output>;
+    return <output className="status">Updating…</output>;
   }
   if (item.weather !== undefined) {
-    return <span>{formatTemp(item.weather.tempC, item.units)}</span>;
+    return <span className="saved-list__temp">{formatTemp(item.weather.tempC, item.units)}</span>;
   }
   if (item.status === 'error') {
     return null;
   }
-  return <span>No data yet</span>;
+  return <span className="saved-list__temp saved-list__temp--empty">No data yet</span>;
 }

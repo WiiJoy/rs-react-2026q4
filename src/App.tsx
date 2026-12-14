@@ -1,17 +1,14 @@
-import { useCallback, useReducer, useState } from 'react';
+import { useState } from 'react';
 
 import { SavedLocations } from './components/SavedLocations';
 import { SearchBar } from './components/SearchBar';
 import { WeatherCard } from './components/WeatherCard';
-import {
-  initSavedLocations,
-  isSaved,
-  savedLocationsReducer,
-  SAVED_LOCATIONS_KEY,
-} from './savedLocations';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ErrorTrigger } from './components/ErrorTrigger';
+import { isSaved } from './savedLocations';
 import { useCityWeather } from './useCityWeather';
-import { readLocalStorage, useLocalStorage } from './useLocalStorage';
-import type { SavedLocation, SearchState, Units, Weather } from './types';
+import { useSavedLocations } from './useSavedLocations';
+import type { SavedLocation, SearchState, Units } from './types';
 
 function toSavedLocation(current: SearchState): SavedLocation | undefined {
   if (current.status !== 'success') return;
@@ -36,10 +33,14 @@ function isCurrentSaved(saved: SavedLocation[], current: SearchState): boolean {
 }
 
 export function App() {
-  const [saved, dispatch] = useReducer(savedLocationsReducer, undefined, () =>
-    initSavedLocations(readLocalStorage(SAVED_LOCATIONS_KEY)),
-  );
-  useLocalStorage(SAVED_LOCATIONS_KEY, saved);
+  const {
+    saved,
+    addLocation,
+    handleRemove,
+    handleRefetch,
+    handleRefetchDone,
+    handleRefetchFailed,
+  } = useSavedLocations();
 
   const [current, setCurrent] = useState<SearchState>({ status: 'idle' });
   const handleSearch = (query: string, units: Units) =>
@@ -48,38 +49,31 @@ export function App() {
 
   const handleSave = () => {
     const location = toSavedLocation(current);
-    if (location !== undefined) dispatch({ type: 'add', location });
+    if (location !== undefined) addLocation(location);
   };
-  const handleRemove = (id: string) => dispatch({ type: 'remove', id });
-
-  const handleRefetch = useCallback((id: string) => dispatch({ type: 'refetchStart', id }), []);
-  const handleRefetchDone = useCallback(
-    (id: string, weather: Weather) => dispatch({ type: 'refetchSuccess', id, weather }),
-    [],
-  );
-  const handleRefetchFailed = useCallback(
-    (id: string, error: string) => dispatch({ type: 'refetchError', id, error }),
-    [],
-  );
-
   const saveDisabled = isCurrentSaved(saved, current);
 
   return (
-    <main>
-      <h1>Weather Dashboard</h1>
-      <SearchBar onSubmit={handleSearch} />
-      <section aria-label="Current weather">
-        <WeatherCard state={current} saveDisabled={saveDisabled} onSave={handleSave} />
-      </section>
-      <section aria-label="Saved locations">
-        <SavedLocations
-          items={saved}
-          onRemove={handleRemove}
-          onRefetch={handleRefetch}
-          onResult={handleRefetchDone}
-          onError={handleRefetchFailed}
-        />
-      </section>
-    </main>
+    <ErrorBoundary onReset={() => setCurrent({ status: 'idle' })}>
+      <main className="app">
+        <h1 className="app__title">Weather Dashboard</h1>
+        <SearchBar onSubmit={handleSearch} />
+        <section aria-label="Current weather" className="panel">
+          <WeatherCard state={current} saveDisabled={saveDisabled} onSave={handleSave} />
+        </section>
+        <section aria-label="Saved locations" className="panel">
+          <SavedLocations
+            items={saved}
+            onRemove={handleRemove}
+            onRefetch={handleRefetch}
+            onResult={handleRefetchDone}
+            onError={handleRefetchFailed}
+          />
+        </section>
+        <footer className="app-footer">
+          <ErrorTrigger />
+        </footer>
+      </main>
+    </ErrorBoundary>
   );
 }

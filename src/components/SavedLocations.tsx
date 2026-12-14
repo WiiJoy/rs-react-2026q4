@@ -17,11 +17,11 @@ export function SavedLocations({
   onError,
 }: SavedLocationsProps) {
   if (items.length === 0) {
-    return <p>No saved locations yet.</p>;
+    return <p className="empty-state">No saved locations yet.</p>;
   }
 
   return (
-    <ul>
+    <ul className="saved-list">
       {items.map((item) => (
         <SavedLocationRow
           key={item.id}
