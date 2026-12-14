@@ -31,3 +31,26 @@ describe('SearchBar', () => {
     expect(screen.getByRole('button', { name: 'Search' })).toBeDisabled();
   });
 });
+
+describe('SearchBar - disabled states', () => {
+  it('keeps the Search button disabled while the input is empty or whitespace-only', async () => {
+    const user = userEvent.setup();
+    render(<SearchBar onSubmit={vi.fn()} />);
+    const button = screen.getByRole('button', { name: 'Search' });
+
+    expect(button).toBeDisabled();
+    await user.type(screen.getByLabelText('City'), '   ');
+    expect(button).toBeDisabled();
+  });
+
+  it('submits the trimmed query', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<SearchBar onSubmit={onSubmit} />);
+
+    await user.type(screen.getByLabelText('City'), '  London  ');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+
+    expect(onSubmit).toHaveBeenCalledWith('London', 'metric');
+  });
+});

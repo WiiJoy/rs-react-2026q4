@@ -12,8 +12,7 @@ export function SearchBar({ onSubmit }: SearchBarProps) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (onSubmit === undefined) return;
-    onSubmit(query, units);
+    onSubmit?.(query.trim(), units);
   };
 
   const handleUnitsChange = (value: string) => {
@@ -39,7 +38,7 @@ export function SearchBar({ onSubmit }: SearchBarProps) {
         <option value="metric">°C</option>
         <option value="imperial">°F</option>
       </select>
-      <button type="submit" disabled={onSubmit === undefined}>
+      <button type="submit" disabled={onSubmit === undefined || query.trim() === ''}>
         Search
       </button>
     </form>
