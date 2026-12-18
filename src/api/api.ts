@@ -64,3 +64,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isErrorBody(body: unknown): body is { error: string } {
   return isRecord(body) && typeof body.error === 'string';
 }
+
+export async function fetchCharacter(id: string, signal?: AbortSignal): Promise<Character> {
+  const response = await fetch(`${API_BASE_URL}/character/${id}`, { signal });
+
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response));
+  }
+
+  return (await response.json()) as Character;
+}
