@@ -90,3 +90,18 @@ describe('Master detail', () => {
     expect(screen.getByText('Rick Sanchez')).toBeInTheDocument();
   });
 });
+
+describe('Search', () => {
+  it('refetches with the search query and resets to page 1 on submit', async () => {
+    const user = userEvent.setup();
+    renderApp('/?page=2');
+    await screen.findByText('Rick Sanchez');
+
+    await user.type(screen.getByRole('searchbox'), 'rick{enter}');
+
+    expect(vi.mocked(fetch)).toHaveBeenLastCalledWith(
+      expect.stringContaining('page=1&name=rick'),
+      expect.anything(),
+    );
+  });
+});

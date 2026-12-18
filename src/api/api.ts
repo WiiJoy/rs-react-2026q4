@@ -34,9 +34,15 @@ export interface CharactersResponse {
 
 export async function fetchCharacters(
   page: number,
+  name = '',
   signal?: AbortSignal,
 ): Promise<CharactersResponse> {
-  const response = await fetch(`${API_BASE_URL}/character?page=${page}`, { signal });
+  const query = new URLSearchParams({ page: String(page) });
+  if (name !== '') {
+    query.set('name', name);
+  }
+
+  const response = await fetch(`${API_BASE_URL}/character?${query.toString()}`, { signal });
 
   if (!response.ok) {
     throw new Error(await extractErrorMessage(response));

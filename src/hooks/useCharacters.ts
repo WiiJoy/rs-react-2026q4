@@ -13,7 +13,7 @@ interface CharactersState {
   error: string | null;
 }
 
-export function useCharacters(page: number): CharactersState {
+export function useCharacters(page: number, name: string): CharactersState {
   const [characters, setCharacters] = useState<Character[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -30,7 +30,7 @@ export function useCharacters(page: number): CharactersState {
       setIsLoading(true);
       setError(null);
       try {
-        const data = await fetchCharacters(page, controller.signal);
+        const data = await fetchCharacters(page, name, controller.signal);
         if (controller.signal.aborted) {
           return;
         }
@@ -49,7 +49,7 @@ export function useCharacters(page: number): CharactersState {
     void loadCharacters();
 
     return () => controller.abort();
-  }, [page]);
+  }, [page, name]);
 
   return { characters, totalPages, isLoading, error };
 }

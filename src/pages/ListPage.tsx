@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 import { isValidPage, useCharacters } from '../hooks/useCharacters';
 import { CharacterList } from '../components/CharacterList';
 import { Pagination } from '../components/Pagination';
+import { SearchBox } from '../components/SearchBox';
 
 export function ListPage() {
   const location = useLocation();
@@ -10,7 +11,8 @@ export function ListPage() {
   const rawPage = searchParams.get('page');
   const parsedPage = rawPage === null ? Number.NaN : Number(rawPage);
   const isPageValid = isValidPage(parsedPage);
-  const { characters, totalPages, isLoading, error } = useCharacters(parsedPage);
+  const search = searchParams.get('search') ?? '';
+  const { characters, totalPages, isLoading, error } = useCharacters(parsedPage, search);
 
   if (!isPageValid) {
     const params = new URLSearchParams(searchParams);
@@ -21,6 +23,7 @@ export function ListPage() {
   return (
     <>
       <h1>Characters</h1>
+      <SearchBox />
       <section>
         {isLoading && <output>Loading characters…</output>}
         {!isLoading && error !== null && <p role="alert">Failed to load characters: {error}</p>}
