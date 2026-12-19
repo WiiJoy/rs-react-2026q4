@@ -28,6 +28,9 @@ interface ApiListResponse {
 const TOTAL_PAGES = 3;
 const PER_PAGE = 2;
 
+export const SEARCH_HIT_QUERY = 'rick';
+export const SEARCH_MISS_QUERY = 'nothing';
+
 function makeCharacter(id: number, name: string): ApiCharacter {
   return {
     id,
@@ -83,7 +86,7 @@ export async function installCharacterApi(page: Page): Promise<ApiCalls> {
     }
 
     const name = url.searchParams.get('name');
-    if (name === 'rick') {
+    if (name === SEARCH_HIT_QUERY) {
       await route.fulfill({
         ...jsonResponse(200, {
           info: { count: 2, pages: 1, next: null, prev: null },
@@ -92,7 +95,7 @@ export async function installCharacterApi(page: Page): Promise<ApiCalls> {
       });
       return;
     }
-    if (name === 'nothing') {
+    if (name === SEARCH_MISS_QUERY) {
       await route.fulfill({ ...jsonResponse(404, { error: 'There is nothing here' }) });
       return;
     }
