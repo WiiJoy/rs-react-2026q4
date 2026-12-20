@@ -142,4 +142,4 @@
 - **Options considered:** none new.
 - **Decision & justification:** n/a — submission step.
 - **Concepts explained:** —
-- **TODO:** One fix owed by the student: the deployment link in the PR description (`wiijoy-routing.netlify.app`) returns 404 — the live site is `https://wiijoy-react-routing.netlify.app/`; update the PR body so the mandatory live link works.
+- **TODO:** One fix owed by the student: the deployment link in the PR description (`wiijoy-routing.netlify.app`) returns 404 — the live site is `https://wiijoy-react-routing.netlify.app/`; update the PR body so the mandatory live link works. — **Done:** the student fixed the link; verified via the GitHub API that the PR body now points to the live site. Task complete — no open items.
