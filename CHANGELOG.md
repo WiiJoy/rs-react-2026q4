@@ -135,3 +135,11 @@
 - **Decision & justification:** student's own optional polish, written by the student.
 - **Concepts explained:** keeping tests selector-independent (roles/text) means styling cannot break them; `NavLink`'s default `active` class pairs with a plain `className` string.
 - **TODO:** Push and let Netlify auto-deploy the styled build; open the PR into `routing` with the live link.
+
+## 2026-12-20 — PR opened: WiiJoy/rs-react-2026q4#2
+
+- **Did:** PR #2 opened from `routing_wiijoy` into `routing` (verified via the GitHub API: base `routing`, head `bc8150b`, state open, mergeable clean; self-check list per `TASK.md` filled in — all 9 features, no penalties). Session reconciliation: all five decision points of the task (router, mode, URL schema, unit-testing strategy, E2E scope & structure) are logged with the student's own justifications; features 1–9, deployment, and styling are complete.
+- **Options considered:** none new.
+- **Decision & justification:** n/a — submission step.
+- **Concepts explained:** —
+- **TODO:** One fix owed by the student: the deployment link in the PR description (`wiijoy-routing.netlify.app`) returns 404 — the live site is `https://wiijoy-react-routing.netlify.app/`; update the PR body so the mandatory live link works.
