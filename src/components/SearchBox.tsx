@@ -29,15 +29,18 @@ export function SearchBox() {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="search" onSubmit={handleSubmit}>
       <input
         type="search"
+        className="search-input"
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         placeholder="Search characters"
         aria-label="Search characters"
       />
-      <button type="submit">Search</button>
+      <button className="button" type="submit">
+        Search
+      </button>
     </form>
   );
 }

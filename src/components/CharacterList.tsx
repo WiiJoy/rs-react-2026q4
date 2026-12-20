@@ -9,10 +9,13 @@ export function CharacterList({ characters }: CharacterListProps) {
   const location = useLocation();
 
   return (
-    <ul>
+    <ul className="character-grid">
       {characters.map((character) => (
-        <li key={character.id}>
-          <Link to={{ pathname: `/character/${character.id}`, search: location.search }}>
+        <li className="character-card" key={character.id}>
+          <Link
+            className="character-link"
+            to={{ pathname: `/character/${character.id}`, search: location.search }}
+          >
             {character.name}
           </Link>
         </li>

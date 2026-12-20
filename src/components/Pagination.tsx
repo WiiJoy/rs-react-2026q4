@@ -16,19 +16,27 @@ export function Pagination({ page, totalPages }: PaginationProps) {
   };
 
   return (
-    <nav aria-label="Pagination">
+    <nav className="pagination" aria-label="Pagination">
       {page > 1 ? (
-        <Link to={pageHref(page - 1)}>Prev</Link>
+        <Link className="page-link" to={pageHref(page - 1)}>
+          Prev
+        </Link>
       ) : (
-        <span aria-disabled="true">Prev</span>
+        <span className="page-link is-disabled" aria-disabled="true">
+          Prev
+        </span>
       )}
-      <span>
+      <span className="page-status">
         Page {page} of {totalPages}
       </span>
       {page < totalPages ? (
-        <Link to={pageHref(page + 1)}>Next</Link>
+        <Link className="page-link" to={pageHref(page + 1)}>
+          Next
+        </Link>
       ) : (
-        <span aria-disabled="true">Next</span>
+        <span className="page-link is-disabled" aria-disabled="true">
+          Next
+        </span>
       )}
     </nav>
   );

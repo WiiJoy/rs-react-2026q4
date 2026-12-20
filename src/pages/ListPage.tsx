@@ -21,12 +21,16 @@ export function ListPage() {
   }
 
   return (
-    <>
-      <h1>Characters</h1>
+    <div className="page">
+      <h1 className="page-title">Characters</h1>
       <SearchBox />
-      <section>
-        {isLoading && <output>Loading characters…</output>}
-        {!isLoading && error !== null && <p role="alert">Failed to load characters: {error}</p>}
+      <section className="catalog">
+        {isLoading && <output className="status">Loading characters…</output>}
+        {!isLoading && error !== null && (
+          <p className="alert" role="alert">
+            Failed to load characters: {error}
+          </p>
+        )}
         {!isLoading && error === null && (
           <>
             <CharacterList characters={characters} />
@@ -35,6 +39,6 @@ export function ListPage() {
         )}
       </section>
       <Outlet />
-    </>
+    </div>
   );
 }

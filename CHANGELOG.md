@@ -119,3 +119,19 @@
 - **Decision & justification:** Student chose **`netlify.toml`** — "both mechanisms work identically, but the toml gathers the whole deploy in one place in the repository: build command, publish directory, and the fallback rule side by side."
 - **Concepts explained:** Netlify's file-based configuration takes precedence over UI settings for the keys it defines.
 - **TODO:** Student writes `netlify.toml` (build command, publish dir, and the `/*` → `/index.html` rewrite with status 200), commits and pushes; then Netlify import on branch `routing_wiijoy`; live-site verification checklist; PR into `routing`.
+
+## 2026-12-20 — Deployed: live URL verified
+
+- **Did:** The site is live at https://wiijoy-react-routing.netlify.app/. Verified the SPA fallback against the production host: `/`, `/character/5`, and `/definitely/missing` all serve the app shell (the rewrite hands every path to the router; no host-level 404). Client-side behavior — list, guard, detail, search, the 404 UI — is covered by the local suites (16 unit + 8 E2E) and runs against the real Rick & Morty API in production.
+- **Options considered:** per the logged Netlify / `netlify.toml` decisions — no new options.
+- **Decision & justification:** implemented per the logged deployment decisions.
+- **Concepts explained:** the server/host must only deliver `index.html` for every path; everything after that is the client router's job — that split is what the SPA fallback buys.
+- **TODO:** Open the PR into `routing` with the live link in the description; final pre-submit self-check (all suites green, journal complete).
+
+## 2026-12-20 — UI styling pass (post-functional polish)
+
+- **Did:** The student added a plain-CSS styling pass after all functional features were complete: `src/index.css` (design tokens via CSS variables, responsive master-detail grid via `grid-template-areas` + `:has(.detail-panel)`, focus-visible outlines, disabled pagination styling) and semantic `className`s across components. Imported in `main.tsx`. No component libraries, no direct DOM manipulation; roles, `aria` attributes, and text content untouched — verified by re-running the full suite: oxlint/oxfmt green, 16 unit + 8 E2E passed. Zero points ride on this per `TASK.md`; recorded so the log stays complete.
+- **Options considered:** styling approach discussed earlier (skip vs light self-made pass with review); the student did the pass themselves with review.
+- **Decision & justification:** student's own optional polish, written by the student.
+- **Concepts explained:** keeping tests selector-independent (roles/text) means styling cannot break them; `NavLink`'s default `active` class pairs with a plain `className` string.
+- **TODO:** Push and let Netlify auto-deploy the styled build; open the PR into `routing` with the live link.
