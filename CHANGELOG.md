@@ -103,3 +103,19 @@
 - **Decision & justification:** no new formal decisions — this closes the unit-test scope the student defined at decision #4 (routing ✓, pagination logic ✓, detail loading ✓ including error paths) plus the review nits.
 - **Concepts explained:** `page.on('request')` observes while `page.route` intercepts; href assertions as URL checks in RTL; `mockResolvedValueOnce` / `mockRejectedValueOnce` for per-test failure injection.
 - **TODO:** Remaining: deployment with SPA fallback (hosting choice is the student's), PR into `routing` with the live link.
+
+## 2026-12-20 — Deployment: Netlify
+
+- **Did:** Chose the hosting platform for the live link (a Technical Requirement: deploy + SPA fallback to `index.html` so nested URLs and reloads work).
+- **Options considered:** GitHub Pages (in-repo, manual SPA fallback via the 404 hack) vs Vercel vs Netlify (rewrites out of the box). Criteria: existing account/familiarity, auto-deploy on push, cost of configuring the SPA fallback.
+- **Decision & justification:** Student chose **Netlify** — "the same platform as in Task 1 of this course; familiar, and it supports everything we need" (SPA rewrites included).
+- **Concepts explained:** why a host without rewrites breaks direct visits to nested URLs (the server answers 404 before the SPA router ever loads).
+- **TODO:** Push `routing_wiijoy` to GitHub; connect the repo in Netlify (build `pnpm build`, publish `dist`, Node from `.nvmrc`); add the SPA redirect rule (mechanism: `_redirects` vs `netlify.toml` — student to pick); verify deep links and reloads on the live URL; open the PR into `routing` with the live link.
+
+## 2026-12-20 — SPA fallback mechanism: `netlify.toml`
+
+- **Did:** Chose where the Netlify deploy configuration lives.
+- **Options considered:** `public/_redirects` (copied into `dist` at build time; deploy settings stay in the Netlify UI) vs a root `netlify.toml` (build settings + redirect rule in one in-repo file).
+- **Decision & justification:** Student chose **`netlify.toml`** — "both mechanisms work identically, but the toml gathers the whole deploy in one place in the repository: build command, publish directory, and the fallback rule side by side."
+- **Concepts explained:** Netlify's file-based configuration takes precedence over UI settings for the keys it defines.
+- **TODO:** Student writes `netlify.toml` (build command, publish dir, and the `/*` → `/index.html` rewrite with status 200), commits and pushes; then Netlify import on branch `routing_wiijoy`; live-site verification checklist; PR into `routing`.
