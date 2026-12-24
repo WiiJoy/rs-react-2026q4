@@ -1,20 +1,33 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to build the
- * whole Mini-shop here — read docs/TASK.md, plan the approach with your assistant, and
- * build it in small, understood steps. Replace this component as you go, and
- * record each decision in CHANGELOG.md.
- */
-export function App() {
+import { useEffect } from 'react';
+import { Provider } from 'react-redux';
+import { store } from './store/store';
+import { useAppDispatch, useAppSelector } from './store/hooks';
+import { fetchProducts, selectProducts, selectProductsStatus } from './store/productsSlice';
+
+function ProductsProbe() {
+  const dispatch = useAppDispatch();
+  const status = useAppSelector(selectProductsStatus);
+  const items = useAppSelector(selectProducts);
+
+  useEffect(() => {
+    if (status === 'idle') {
+      dispatch(fetchProducts());
+    }
+  }, [status, dispatch]);
+
   return (
     <main>
-      <h1>Mini-shop — start here</h1>
-      <p>
-        Open <code>docs/TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>AGENTS.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+      <h1>Mini-shop</h1>
+      <p>products status: {status}</p>
+      <p>items loaded: {items.length}</p>
     </main>
+  );
+}
+
+export function App() {
+  return (
+    <Provider store={store}>
+      <ProductsProbe />
+    </Provider>
   );
 }
