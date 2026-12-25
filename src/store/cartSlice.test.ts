@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import { type Product } from '../api/productsApi';
+import type { RootState } from './store';
+import cartReducer, {
+  type CartItem,
+  addToCart,
+  changeQuantity,
+  removeFromCart,
+  selectCartCount,
+  selectCartTotal,
+} from './cartSlice';
+
+const makeProduct = (id: number, price: number): Product => ({
+  id,
+  title: `Product ${id}`,
+  price,
+  description: 'desc',
+  category: 'cat',
+  image: 'img',
+  rating: { rate: 4, count: 10 },
+});
+
+const line = (productId: number, quantity: number): CartItem => ({ productId, quantity });
+
+const makeState = (cart: CartItem[], products: Product[]): RootState =>
+  ({
+    cart: { items: cart },
+    products: { items: products, status: 'success', error: null },
+  }) satisfies RootState;
+
+const productA = makeProduct(1, 10);
+const productB = makeProduct(2, 100);
+
+describe('cartReducer — addToCart', () => {
+  it('appends a new line with quantity 1 at the end', () => {
+    const state = { items: [line(2, 3)] };
+    const next = cartReducer(state, addToCart(7));
+    expect(next.items).toEqual([line(2, 3), line(7, 1)]);
+  });
+
+  it('increments an existing line in place, keeping the order', () => {
+    const state = { items: [line(2, 3), line(7, 1)] };
+    const next = cartReducer(state, addToCart(2));
+    expect(next.items).toEqual([line(2, 4), line(7, 1)]);
+  });
+});
+
+describe('cartReducer — changeQuantity', () => {
+  it('applies the delta to the matching line only', () => {
+    const state = { items: [line(2, 3), line(7, 1)] };
+    const next = cartReducer(state, changeQuantity({ productId: 7, delta: 2 }));
+    expect(next.items).toEqual([line(2, 3), line(7, 3)]);
+  });
+
+  it('is a same-reference no-op for an unknown productId', () => {
+    const state = { items: [line(2, 1)] };
+    const next = cartReducer(state, changeQuantity({ productId: 999, delta: 5 }));
+    expect(next).toBe(state);
+  });
+});
+
+describe('cartReducer — contract: quantity never goes below 1', () => {
+  it('ignores a delta that would drive quantity to 0', () => {
+    const state = { items: [line(2, 1)] };
+    const next = cartReducer(state, changeQuantity({ productId: 2, delta: -1 }));
+    expect(next).toBe(state);
+  });
+
+  it('ignores any delta that would drive quantity below 1', () => {
+    const state = { items: [line(2, 3)] };
+    const next = cartReducer(state, changeQuantity({ productId: 2, delta: -7 }));
+    expect(next).toBe(state);
+  });
+
+  it('count and total stay untouched when the contract is violated from outside', () => {
+    const state = makeState([line(2, 3)], [makeProduct(2, 100)]);
+    const next = cartReducer(state.cart, changeQuantity({ productId: 2, delta: -7 }));
+    const after = { ...state, cart: next };
+    expect(selectCartCount(after)).toBe(3);
+    expect(selectCartTotal(after)).toBe(300);
+  });
+});
+
+describe('cartReducer — removeFromCart', () => {
+  it('removes the matching line and keeps the rest', () => {
+    const state = { items: [line(2, 3), line(7, 1)] };
+    const next = cartReducer(state, removeFromCart(2));
+    expect(next.items).toEqual([line(7, 1)]);
+  });
+
+  it('is a same-reference no-op for an unknown productId', () => {
+    const state = { items: [line(2, 1)] };
+    const next = cartReducer(state, removeFromCart(999));
+    expect(next).toBe(state);
+  });
+});
+
+describe('selectors', () => {
+  it('selectCartCount sums quantities; an empty cart counts as 0', () => {
+    expect(selectCartCount(makeState([], []))).toBe(0);
+    expect(selectCartCount(makeState([line(2, 3), line(7, 1)], []))).toBe(4);
+  });
+
+  it('count is the sum of quantities, not the number of positions', () => {
+    expect(selectCartCount(makeState([line(2, 3)], []))).toBe(3);
+  });
+
+  it('selectCartTotal returns 0 for an empty cart even without products', () => {
+    expect(selectCartTotal(makeState([], []))).toBe(0);
+  });
+
+  it('selectCartTotal sums price * quantity over loaded products', () => {
+    const state = makeState([line(1, 2), line(2, 1)], [productA, productB]);
+    expect(selectCartTotal(state)).toBe(120);
+  });
+
+  it('selectCartTotal is null when the cart is non-empty but products are not loaded', () => {
+    expect(selectCartTotal(makeState([line(1, 2)], []))).toBeNull();
+  });
+
+  it('selectCartTotal never multiplies by a missing price — quantity * undefined is NaN', () => {
+    expect(selectCartTotal(makeState([line(999, 2)], [productA]))).toBeNull();
+  });
+});
