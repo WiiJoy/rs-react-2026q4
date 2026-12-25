@@ -58,4 +58,9 @@ export const selectCartTotal = (state: RootState): number | null => {
   return total;
 };
 
+export const makeSelectCartQuantity =
+  (productId: number) =>
+  (state: RootState): number =>
+    state.cart.items.find((item) => item.productId === productId)?.quantity ?? 0;
+
 export default cartSlice.reducer;

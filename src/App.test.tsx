@@ -7,13 +7,18 @@ describe('App', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders the starting heading', () => {
+  it('renders header with nav and cart badge', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve([]) })),
     );
 
     render(<App />);
+
     expect(screen.getByRole('heading', { name: /mini-shop/iu })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /товары/iu })).toBeInTheDocument();
+    const cartLink = screen.getByRole('link', { name: /корзина/iu });
+    expect(cartLink).toBeInTheDocument();
+    expect(cartLink).toHaveTextContent('0');
   });
 });

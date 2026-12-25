@@ -8,6 +8,7 @@ import cartReducer, {
   removeFromCart,
   selectCartCount,
   selectCartTotal,
+  makeSelectCartQuantity,
 } from './cartSlice';
 
 const makeProduct = (id: number, price: number): Product => ({
@@ -120,5 +121,17 @@ describe('selectors', () => {
 
   it('selectCartTotal never multiplies by a missing price — quantity * undefined is NaN', () => {
     expect(selectCartTotal(makeState([line(999, 2)], [productA]))).toBeNull();
+  });
+});
+
+describe('makeSelectCartQuantity', () => {
+  it('returns the quantity of the given product id', () => {
+    const state = makeState([line(2, 3), line(7, 1)], []);
+    expect(makeSelectCartQuantity(2)(state)).toBe(3);
+    expect(makeSelectCartQuantity(7)(state)).toBe(1);
+  });
+
+  it('returns 0 for a product that is not in the cart', () => {
+    expect(makeSelectCartQuantity(999)(makeState([line(2, 3)], []))).toBe(0);
   });
 });
