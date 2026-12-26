@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
-import { addToCart, changeQuantity, makeSelectCartQuantity } from '../store/cartSlice';
+import { addToCart, makeSelectCartQuantity } from '../store/cartSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { formatPrice } from '../utils/formatPrice';
+import { QuantityStepper } from './QuantityStepper';
 import type { Product } from '../api/productsApi';
 
 interface ProductCardProps {
@@ -27,26 +28,11 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           Add to cart
         </button>
       ) : (
-        <div className="stepper">
-          <button
-            type="button"
-            className="stepper__button"
-            onClick={() => dispatch(changeQuantity({ productId: product.id, delta: -1 }))}
-            disabled={quantityInCart === 1}
-            aria-label={`Decrease quantity of ${product.title}`}
-          >
-            −
-          </button>
-          <span className="stepper__value">{quantityInCart}</span>
-          <button
-            type="button"
-            className="stepper__button"
-            onClick={() => dispatch(changeQuantity({ productId: product.id, delta: 1 }))}
-            aria-label={`Increase quantity of ${product.title}`}
-          >
-            +
-          </button>
-        </div>
+        <QuantityStepper
+          productId={product.id}
+          quantity={quantityInCart}
+          itemTitle={product.title}
+        />
       )}
     </li>
   );

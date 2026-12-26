@@ -9,6 +9,7 @@ import cartReducer, {
   selectCartCount,
   selectCartTotal,
   makeSelectCartQuantity,
+  selectCartLines,
 } from './cartSlice';
 
 const makeProduct = (id: number, price: number): Product => ({
@@ -133,5 +134,42 @@ describe('makeSelectCartQuantity', () => {
 
   it('returns 0 for a product that is not in the cart', () => {
     expect(makeSelectCartQuantity(999)(makeState([line(2, 3)], []))).toBe(0);
+  });
+});
+
+describe('selectCartLines', () => {
+  it('joins cart lines with product data and computes line totals', () => {
+    const state = makeState([line(1, 2), line(2, 1)], [productA, productB]);
+    expect(selectCartLines(state)).toEqual([
+      { productId: 1, quantity: 2, title: 'Product 1', price: 10, lineTotal: 20 },
+      { productId: 2, quantity: 1, title: 'Product 2', price: 100, lineTotal: 100 },
+    ]);
+  });
+
+  it('returns an empty array for an empty cart', () => {
+    expect(selectCartLines(makeState([], [productA]))).toEqual([]);
+  });
+
+  it('keeps lines with null product fields when products are not loaded', () => {
+    expect(selectCartLines(makeState([line(1, 2)], []))).toEqual([
+      { productId: 1, quantity: 2, title: null, price: null, lineTotal: null },
+    ]);
+  });
+
+  it('includes a line with an unknown id as nulls instead of dropping it', () => {
+    const lines = selectCartLines(makeState([line(1, 2), line(999, 1)], [productA]));
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toEqual({
+      productId: 999,
+      quantity: 1,
+      title: null,
+      price: null,
+      lineTotal: null,
+    });
+  });
+
+  it('returns the same array reference while inputs are unchanged (memoization)', () => {
+    const state = makeState([line(1, 2)], [productA]);
+    expect(selectCartLines(state)).toBe(selectCartLines(state));
   });
 });

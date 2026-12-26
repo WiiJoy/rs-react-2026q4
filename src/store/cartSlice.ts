@@ -1,4 +1,5 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, createSelector, type PayloadAction } from '@reduxjs/toolkit';
+import { selectProducts } from './productsSlice';
 import type { RootState } from './store';
 
 export interface CartItem {
@@ -57,6 +58,29 @@ export const selectCartTotal = (state: RootState): number | null => {
   }
   return total;
 };
+
+export interface CartLine {
+  productId: number;
+  quantity: number;
+  title: string | null;
+  price: number | null;
+  lineTotal: number | null;
+}
+
+export const selectCartLines = createSelector(
+  [selectCartItems, selectProducts],
+  (cartItems, products): CartLine[] =>
+    cartItems.map((item) => {
+      const product = products.find((entry) => entry.id === item.productId);
+      return {
+        productId: item.productId,
+        quantity: item.quantity,
+        title: product?.title ?? null,
+        price: product?.price ?? null,
+        lineTotal: product === undefined ? null : product.price * item.quantity,
+      };
+    }),
+);
 
 export const makeSelectCartQuantity =
   (productId: number) =>
