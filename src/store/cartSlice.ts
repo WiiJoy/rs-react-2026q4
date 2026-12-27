@@ -1,5 +1,5 @@
 import { createSlice, createSelector, type PayloadAction } from '@reduxjs/toolkit';
-import { selectProducts } from './productsSlice';
+import { fetchProducts, selectProducts } from './productsSlice';
 import type { RootState } from './store';
 
 export interface CartItem {
@@ -7,7 +7,7 @@ export interface CartItem {
   quantity: number;
 }
 
-interface CartState {
+export interface CartState {
   items: CartItem[];
 }
 
@@ -37,6 +37,12 @@ const cartSlice = createSlice({
       if (index === -1) return;
       state.items.splice(index, 1);
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(fetchProducts.fulfilled, (state, action) => {
+      const knownIds = new Set(action.payload.map((product) => product.id));
+      state.items = state.items.filter((item) => knownIds.has(item.productId));
+    });
   },
 });
 

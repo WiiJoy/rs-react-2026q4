@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Product } from '../api/productsApi';
+import { fetchProducts } from './productsSlice';
 import type { RootState } from './store';
 import cartReducer, {
   type CartItem,
@@ -171,5 +172,19 @@ describe('selectCartLines', () => {
   it('returns the same array reference while inputs are unchanged (memoization)', () => {
     const state = makeState([line(1, 2)], [productA]);
     expect(selectCartLines(state)).toBe(selectCartLines(state));
+  });
+});
+
+describe('cartReducer — cleanup when the catalog arrives', () => {
+  it('drops lines with ids missing from the fetched catalog', () => {
+    const state = { items: [line(999, 1), line(1, 2), line(2, 1)] };
+    const next = cartReducer(state, fetchProducts.fulfilled([productA, productB], 'request'));
+    expect(next.items).toEqual([line(1, 2), line(2, 1)]);
+  });
+
+  it('keeps the cart intact when every id exists in the catalog', () => {
+    const state = { items: [line(1, 2)] };
+    const next = cartReducer(state, fetchProducts.fulfilled([productA], 'request'));
+    expect(next.items).toEqual([line(1, 2)]);
   });
 });
