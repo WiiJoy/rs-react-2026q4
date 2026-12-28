@@ -130,3 +130,11 @@
 - **Concepts explained:** `expect.poll` auto-retries the computed-style read across the async effect/reload transitions.
 - **Results:** `pnpm e2e` 5/5 passed against the production build (webServer: `pnpm build && pnpm preview`).
 - **TODO:** README (description, run instructions, context-vs-store rationale - Feature 6), deployment + live link, PR into `state-management`.
+
+## 2026-12-28 - README rationale written; deployment platform: Netlify
+
+- **Did:** README rewritten as the app's face (description, stack, run commands, the context-vs-store rationale - Feature 6, other decisions in brief); `netlify.toml` added (SPA redirect `/*` -> `/index.html` with status 200, `NODE_VERSION = 24` matching `.nvmrc`). Branch pushed to origin.
+- **Options considered:** GitHub Pages (free, repo-native; but subpath `base` config + no built-in SPA fallback for `BrowserRouter` deep links) vs Netlify/Vercel (free tier, root domain, one-line SPA rewrite).
+- **Decision & justification:** Netlify - student's words: the account already exists from previous tasks, deploy from a branch in a couple of clicks; on BrowserRouter: the app keeps the current path in the URL, so a direct `/cart` hit must return the app itself (index.html), not a 404 - on Netlify that is the one-line SPA redirect with status 200 in `netlify.toml`, deep links work out of the box.
+- **Concepts explained:** GH Pages vs SPA routers: subpath base + 404-fallback trick; a SPA rewrite means the server answers unknown paths with index.html and a 200.
+- **TODO:** student deploys on Netlify (their account); the real URL replaces the README placeholder; PR opens into `state-management` with the live link.
