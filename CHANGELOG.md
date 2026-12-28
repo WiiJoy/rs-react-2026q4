@@ -138,3 +138,18 @@
 - **Decision & justification:** Netlify - student's words: the account already exists from previous tasks, deploy from a branch in a couple of clicks; on BrowserRouter: the app keeps the current path in the URL, so a direct `/cart` hit must return the app itself (index.html), not a 404 - on Netlify that is the one-line SPA redirect with status 200 in `netlify.toml`, deep links work out of the box.
 - **Concepts explained:** GH Pages vs SPA routers: subpath base + 404-fallback trick; a SPA rewrite means the server answers unknown paths with index.html and a 200.
 - **TODO:** student deploys on Netlify (their account); the real URL replaces the README placeholder; PR opens into `state-management` with the live link.
+
+## 2026-12-28 - Task complete: deployed, PR opened, decision log reconciled
+
+- **Did:** Live URL placed in README; branch pushed; PR #3 opened (`state-management_wiijoy` -> `state-management`, never `main`) with the deployment link, screenshot, and a self-check across Features 1-9.
+- **Deployment verified:** `https://wiijoy-state-management.netlify.app/cart` returns the app (SPA rewrite serving `index.html` with 200) - the `BrowserRouter` deep-link requirement holds on production.
+- **Decision-point reconciliation (all session decisions vs the log):**
+  - State library: Redux Toolkit - logged 2026-12-24.
+  - Store shape / slices (products + cart, minimal cart items, join selector) - logged 2026-12-24/25.
+  - Context vs store (theme) + written rationale (Feature 6) - logged 2026-12-26, rationale in README.
+  - Cart persistence (listener middleware + preloadedState) - logged 2026-12-27.
+  - Router: React Router (light decision) - logged 2026-12-24.
+  - Testing strategy (store units, page-level RTL + vi.mock, coverage 98.25% statements) - logged 2026-12-27/28.
+  - E2E scope & structure (page.route stub, inline selectors, five journeys) - logged 2026-12-28.
+  - No decision points left open; no Deferred/Declined/Unresolved entries remain.
+- **Final state:** 72 unit/component tests + 5 E2E journeys green against the production build; coverage statements 98.25% / branches 86.11% / functions 97.33% / lines 98%; lint, format, type-check clean.

@@ -3,7 +3,7 @@
 A small shop built for Task 3 of the RS School React course: a product catalog (FakeStore API), a
 cart with quantities and totals that survives reloads, and a light/dark theme.
 
-**Live:** https://MY-SITE.netlify.app
+**Live:** https://wiijoy-state-management.netlify.app
 **Decision log:** [CHANGELOG.md](./CHANGELOG.md) — every choice in this task was made explicitly
 and logged with its justification.
 
