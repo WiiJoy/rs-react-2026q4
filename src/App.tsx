@@ -1,20 +1,22 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to build the
- * whole Mini-shop here — read docs/TASK.md, plan the approach with your assistant, and
- * build it in small, understood steps. Replace this component as you go, and
- * record each decision in CHANGELOG.md.
- */
-export function App() {
-  return (
-    <main>
-      <h1>Mini-shop — start here</h1>
-      <p>
-        Open <code>docs/TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>AGENTS.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
-    </main>
-  );
-}
+import { Provider } from 'react-redux';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { CartPage } from './pages/CartPage';
+import { ProductsPage } from './pages/ProductsPage';
+import { store } from './store/store';
+import { ThemeProvider } from './theme/ThemeProvider';
+
+export const App = () => (
+  <ThemeProvider>
+    <Provider store={store}>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<ProductsPage />} />
+            <Route path="/cart" element={<CartPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </Provider>
+  </ThemeProvider>
+);
