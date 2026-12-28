@@ -113,3 +113,11 @@
 - **Concepts explained:** `<output>` has the implicit ARIA role `status` (why `getByRole('status')` finds the loading zone); condition-aborted thunks return a rejected action with request metadata.
 - **Results:** 72 tests green; coverage 98.25% statements / 86.11% branches / 97.33% functions / 98% lines - threshold 80% passed with margin.
 - **TODO:** E2E scope & structure decision (Feature 9); README with the context-vs-store rationale (Feature 6) + deploy; PR into `state-management`.
+
+## 2026-12-28 - E2E scope & structure decided (Feature 9)
+
+- **Did:** Chose the E2E approach; no spec code yet. Journey list: catalog Add (badge `1 - $price`), cart survives navigation (direct `/cart` with line + "Итого"), quantity change (line sum + total + badge recompute), cart survives reload (lines + badge intact), theme toggle survives reload.
+- **Options considered:** network - stub via `page.route` vs live FakeStore; organization - page-object helper vs inline selectors; isolation - Playwright fresh contexts.
+- **Decision & justification:** Stub + inline selectors - student's words: the graded journeys are UI behaviors, not API integration - a stub provides a known catalog with fixed prices for exact badge/total assertions, and CI does not gamble on FakeStore availability. Inline selectors: few entities, locators used once or twice, identical roles self-describing, the reviewer does not jump into a class to see what is clicked; the rename-maintenance cost is acknowledged and acceptable at this scale. Isolation: every test gets a fresh context with clean localStorage; specs are order-independent; the theme test leans on the guaranteed default light start, the cart test seeds by clicking inside the test rather than hand-writing storage; localStorage survives a reload within the same context.
+- **Concepts explained:** -
+- **TODO:** implement the specs. Open questions posed: when the route stub must be registered relative to `goto`; shared stub-catalog constant vs per-file duplication; what the user-visible dark-theme assertion is. Then README + deploy + PR.
