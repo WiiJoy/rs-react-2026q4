@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeProvider, useTheme } from './ThemeProvider';
@@ -19,12 +19,12 @@ const renderProbe = () =>
     </ThemeProvider>,
   );
 
-describe('ThemeProvider', () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    delete document.documentElement.dataset.theme;
-  });
+beforeEach(() => {
+  window.localStorage.clear();
+  delete document.documentElement.dataset.theme;
+});
 
+describe('ThemeProvider', () => {
   it('starts light by default and sets data-theme on <html>', () => {
     renderProbe();
     expect(screen.getByRole('button', { name: 'light' })).toBeInTheDocument();
@@ -67,5 +67,25 @@ describe('ThemeProvider', () => {
     renderProbe();
     expect(screen.getByRole('button', { name: 'light' })).toBeInTheDocument();
     getItem.mockRestore();
+  });
+});
+
+describe('ThemeProvider — defensive contracts', () => {
+  it('useTheme outside a provider throws', () => {
+    expect(() => renderHook(() => useTheme())).toThrow(
+      'useTheme must be used within a ThemeProvider',
+    );
+  });
+
+  it('toggle keeps working when saving to localStorage is blocked', async () => {
+    const setItem = vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('storage is blocked');
+    });
+    const user = userEvent.setup();
+    renderProbe();
+    await user.click(screen.getByRole('button', { name: 'light' }));
+    expect(screen.getByRole('button', { name: 'dark' })).toBeInTheDocument();
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    setItem.mockRestore();
   });
 });
